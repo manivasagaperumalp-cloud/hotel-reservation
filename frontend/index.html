@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Admin Portal</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="aura-login-page">
+
+    <div class="aura-card login-card">
+        <div class="text-center" style="margin-bottom: 40px;">
+            <div class="brand-logo" style="margin: 0 auto 20px; width: 60px; height: 60px; font-size: 2rem;">M</div>
+            <h2 style="font-size: 1.8rem; letter-spacing: 1px;">Mani Group</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;">Enterprise Hotel Management</p>
+        </div>
+
+        <div id="loginError" class="status-pill status-warn hidden" style="display: block; width: 100%; text-align: center; margin-bottom: 30px;"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label">USER IDENTIFIER</label>
+                <input type="text" class="aura-input" id="username" placeholder="Enter username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label">PASSWORD</label>
+                <input type="password" class="aura-input" id="password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="aura-btn aura-btn-primary" style="width: 100%; justify-content: center; padding: 18px;" id="loginBtn">
+                AUTHENTICATE
+            </button>
+            
+            <div class="text-center" style="margin-top: 20px;">
+                <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                    New Guest? <a href="signup.html" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;">Sign Up</a>
+                </p>
+            </div>
+        </form>
+
+        <div class="text-center" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 30px;">
+            <p style="font-size: 0.8rem; color: var(--text-secondary);">
+                System ID: <span style="color: white;">localhost:5000</span>
+            </p>
+            <div style="font-size: 0.75rem; color: rgba(255,255,255,0.3); margin-top: 10px; display: flex; flex-direction: column; gap: 5px;">
+                <span>Admin Portal: <strong>admin / admin</strong></span>
+                <span>Guest Portal: <strong>user / user</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            const submitBtn = document.getElementById('loginBtn');
+
+            errorDiv.classList.add('hidden');
+            submitBtn.innerHTML = '<span class="glow">VERIFYING ACCESS...</span>';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('hotelAdminToken', data.token);
+                    localStorage.setItem('hotelAdminUser', JSON.stringify(data.user));
+                    
+                    // Role-based redirection
+                    if (data.user.role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else {
+                        window.location.href = 'user-dashboard.html';
+                    }
+                } else {
+                    errorDiv.innerText = data.error;
+                    errorDiv.classList.remove('hidden');
+                }
+            } catch (err) {
+                // Fallback to local admin for demo purposes as implemented in backened
+                if (usernameInput === 'admin' && passwordInput === 'admin') {
+                     // For demo purposes, create a dummy token if local fallback
+                     localStorage.setItem('hotelAdminToken', 'mock-token-admin');
+                     localStorage.setItem('hotelAdminUser', JSON.stringify({ id:0, username:'admin', role:'admin' }));
+                     window.location.href = 'admin-dashboard.html';
+                } else {
+                    errorDiv.innerText = "System interface offline. Please start server.";
+                    errorDiv.classList.remove('hidden');
+                }
+            } finally {
+                submitBtn.innerHTML = 'AUTHENTICATE';
+            }
+        });
+    </script>
+</body>
+</html>

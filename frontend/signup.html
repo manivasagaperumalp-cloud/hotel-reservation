@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Guest Registration</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="aura-login-page">
+
+    <div class="aura-card login-card">
+        <div class="text-center" style="margin-bottom: 40px;">
+            <div class="brand-logo" style="margin: 0 auto 20px; width: 60px; height: 60px; font-size: 2rem;">M</div>
+            <h2 style="font-size: 1.8rem; letter-spacing: 1px;">Join Mani Group</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;">Create your guest account</p>
+        </div>
+
+        <div id="signupStatus" class="status-pill hidden" style="display: block; width: 100%; text-align: center; margin-bottom: 30px; font-size: 0.85rem; padding: 12px;"></div>
+
+        <form id="signupForm">
+            <div class="form-group">
+                <label class="form-label">CHOOSE USERNAME</label>
+                <input type="text" class="aura-input" id="username" placeholder="Guest Identifier" required autofocus>
+            </div>
+            <div class="form-group">
+                <label class="form-label">SECURE PASSWORD</label>
+                <input type="password" class="aura-input" id="password" placeholder="••••••••" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">CONFIRM PASSWORD</label>
+                <input type="password" class="aura-input" id="confirmPassword" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="aura-btn aura-btn-primary" style="width: 100%; justify-content: center; padding: 18px; margin-top: 20px;" id="signupBtn">
+                CREATE ACCOUNT
+            </button>
+        </form>
+
+        <div class="text-center" style="margin-top: 40px; border-top: 1px solid var(--glass-border); padding-top: 20px;">
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">
+                Already have an account? <a href="index.html" style="color: var(--accent-purple); font-weight: 600; text-decoration: none;">Login here</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            const statusDiv = document.getElementById('signupStatus');
+            const submitBtn = document.getElementById('signupBtn');
+
+            if (password !== confirm) {
+                statusDiv.innerText = "Passwords do not match!";
+                statusDiv.className = "status-pill status-warn";
+                statusDiv.classList.remove('hidden');
+                return;
+            }
+
+            statusDiv.classList.add('hidden');
+            submitBtn.innerHTML = '<span class="glow">REGISTERING...</span>';
+
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusDiv.innerText = data.message;
+                    statusDiv.className = "status-pill status-active";
+                    statusDiv.classList.remove('hidden');
+                    submitBtn.disabled = true;
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    statusDiv.innerText = data.error;
+                    statusDiv.className = "status-pill status-warn";
+                    statusDiv.classList.remove('hidden');
+                    submitBtn.innerHTML = 'CREATE ACCOUNT';
+                }
+            } catch (err) {
+                statusDiv.innerText = "System interface offline. Please start server.";
+                statusDiv.className = "status-pill status-warn";
+                statusDiv.classList.remove('hidden');
+                submitBtn.innerHTML = 'CREATE ACCOUNT';
+            }
+        });
+    </script>
+</body>
+</html>

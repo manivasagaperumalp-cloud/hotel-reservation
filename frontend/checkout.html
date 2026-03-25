@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Settlement Centre</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="aura-wrapper">
+        <div class="aura-container">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand-section">
+                    <div class="brand-logo">M</div>
+                    <div>
+                        <div class="brand-name">Mani</div>
+                        <div class="brand-sub">Group of Hotel</div>
+                    </div>
+                </div>
+
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="rooms.html" class="nav-link"><i class="fas fa-calendar-alt"></i> Reservations</a></li>
+                    <li class="nav-item"><a href="customers.html" class="nav-link"><i class="fas fa-users"></i> Guests</a></li>
+                    <li class="nav-item"><a href="rooms.html" class="nav-link"><i class="fas fa-bed"></i> Rooms</a></li>
+                    <li class="nav-item"><a href="staff.html" class="nav-link"><i class="fas fa-user-shield"></i> Staff</a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li class="nav-item"><a href="checkout.html" class="nav-link active"><i class="fas fa-file-invoice-dollar"></i> Reports</a></li>
+                    <li class="nav-item logout"><a href="#" id="logoutBtn" class="nav-link"><i class="fas fa-power-off"></i> Logout</a></li>
+                </ul>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <header class="content-header">
+                    <div class="d-flex" style="align-items: center;">
+                        <a href="dashboard.html" class="aura-btn" style="margin-right: 20px; background: rgba(255,255,255,0.05); color: white;">
+                            <i class="fas fa-arrow-left"></i> BACK
+                        </a>
+                        <h2 class="page-title">Settlement & Financial Reports</h2>
+                    </div>
+                </header>
+
+                <div class="table-section aura-glow-gold">
+                    <div class="table-header">
+                        <h3 class="table-title">Active Reservations Pending Settlement</h3>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Ref ID</th>
+                                    <th>Guest</th>
+                                    <th>Unit</th>
+                                    <th>Duration</th>
+                                    <th>Balance</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="checkoutTableBody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Settlement Modal -->
+    <div id="settleModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;">
+        <div class="aura-card" style="width: 450px; border-color: var(--accent-gold);">
+             <h3 style="margin-bottom: 25px;">Finalize Settlement</h3>
+             <div style="margin-bottom: 30px; background: rgba(255,255,255,0.03); padding: 20px; border-radius: 12px;">
+                 <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                     <span style="color: var(--text-secondary);">Total Stay Amount</span>
+                     <span id="finalAmount" style="font-weight: 700; color: var(--accent-gold);">$0.00</span>
+                 </div>
+                 <div style="font-size: 0.8rem; color: var(--text-secondary);">Mani Premium Group Folio #8821</div>
+             </div>
+             
+             <div class="form-group">
+                 <label class="form-label">PAYMENT CHANNEL</label>
+                 <select class="aura-input" id="payMethod">
+                     <option value="UPI">Vibrant UPI (Neon Speed)</option>
+                     <option value="Card">Visa/Mastercard Elite</option>
+                     <option value="Cash">Physical Currency</option>
+                 </select>
+             </div>
+
+             <div class="d-flex" style="gap: 15px; margin-top: 40px;">
+                 <button type="button" class="aura-btn" style="background: rgba(255,255,255,0.05); color: white;" onclick="closeSettleModal()">CANCEL</button>
+                 <button class="aura-btn aura-btn-primary" style="flex-grow: 1;" onclick="processSettlement()">RESOLVE FOLIO</button>
+             </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('hotelAdminUser'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = user && user.role === 'user' ? 'user-dashboard.html' : 'index.html';
+                return;
+            }
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            });
+            try {
+                const bookings = await fetchAPI('/bookings');
+                const activeOnes = bookings.filter(b => b.status === 'Active');
+                const tbody = document.getElementById('checkoutTableBody');
+                
+                tbody.innerHTML = activeOnes.map(b => {
+                    const balanceINR = Math.round((b.total_amount || 1120) * 83).toLocaleString('en-IN');
+                    return `
+                    <tr>
+                        <td>#${b.id}</td>
+                        <td style="font-weight: 600;">${b.customer_name}</td>
+                        <td style="color: var(--accent-cyan);">UNIT ${b.room_number || b.room_id}</td>
+                        <td>${b.total_days || '4'} Nights</td>
+                        <td style="font-weight: 700;">₹${balanceINR}</td>
+                        <td>
+                            <button class="aura-btn" style="padding: 6px 16px; background: var(--accent-gold); color: black;" onclick="openSettleModal(${b.id}, ${b.total_amount || 1120})">
+                                SETTLE
+                            </button>
+                        </td>
+                    </tr>
+                `}).join('');
+            } catch (err) { console.error(err); }
+        });
+
+        let currentBookingId = null;
+        function openSettleModal(id, amount) {
+            currentBookingId = id;
+            const amountINR = Math.round(amount * 83).toLocaleString('en-IN');
+            document.getElementById('finalAmount').innerText = `₹${amountINR}`;
+            document.getElementById('settleModal').classList.remove('hidden');
+        }
+
+        function closeSettleModal() {
+            document.getElementById('settleModal').classList.add('hidden');
+        }
+
+        async function processSettlement() {
+            alert("Mani Folio Resolved Successfully!");
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>

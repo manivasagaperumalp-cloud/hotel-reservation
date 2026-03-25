@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Guest Directory</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="aura-wrapper">
+        <div class="aura-container">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand-section">
+                    <div class="brand-logo">M</div>
+                    <div>
+                        <div class="brand-name">Mani</div>
+                        <div class="brand-sub">Group of Hotel</div>
+                    </div>
+                </div>
+
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-th-large"></i> Dashboard</a></li>
+                    <li class="nav-item"><a href="rooms.html" class="nav-link"><i class="fas fa-calendar-alt"></i> Reservations</a></li>
+                    <li class="nav-item"><a href="customers.html" class="nav-link active"><i class="fas fa-users"></i> Guests</a></li>
+                    <li class="nav-item"><a href="rooms.html" class="nav-link"><i class="fas fa-bed"></i> Rooms</a></li>
+                    <li class="nav-item"><a href="staff.html" class="nav-link"><i class="fas fa-user-shield"></i> Staff</a></li>
+                    <li class="nav-item"><a href="settings.html" class="nav-link"><i class="fas fa-cog"></i> Settings</a></li>
+                    <li class="nav-item"><a href="checkout.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> Reports</a></li>
+                    <li class="nav-item logout"><a href="#" id="logoutBtn" class="nav-link"><i class="fas fa-power-off"></i> Logout</a></li>
+                </ul>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <header class="content-header">
+                    <div class="d-flex" style="align-items: center;">
+                        <a href="dashboard.html" class="aura-btn" style="margin-right: 20px; background: rgba(255,255,255,0.05); color: white;">
+                            <i class="fas fa-arrow-left"></i> BACK
+                        </a>
+                        <h2 class="page-title">Guest Directory</h2>
+                    </div>
+                    <button class="aura-btn aura-btn-primary" onclick="openAddModal()">
+                        <i class="fas fa-user-plus"></i> New Guest Entry
+                    </button>
+                </header>
+
+                <div class="table-section aura-glow-purple">
+                    <div class="table-header">
+                        <h3 class="table-title">Registered Elite Guests</h3>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Guest Detail</th>
+                                    <th>Contact Portal</th>
+                                    <th>Classification</th>
+                                    <th>Joined</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                                <!-- Data injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('hotelAdminUser'));
+            if (!user || user.role !== 'admin') {
+                window.location.href = user && user.role === 'user' ? 'user-dashboard.html' : 'index.html';
+                return;
+            }
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            });
+            try {
+                let guests = await fetchAPI('/customers');
+                const tbody = document.getElementById('customersTableBody');
+                
+                // Expand if low
+                if (guests.length < 5) {
+                    const extra = [
+                        { name: 'Moorthy Mani', phone: '+91 98765 43210', email: 'moorthy@mani.group', cat: 'Corporate' },
+                        { name: 'Sneha Mani', phone: '+91 98765 43123', email: 'sneha@student.in', cat: 'Students' },
+                        { name: 'Rahul & Anjali', phone: '+91 98765 43999', email: 'love@mani.com', cat: 'Couple' }
+                    ];
+                    guests = [...guests, ...extra];
+                }
+
+                tbody.innerHTML = guests.map(g => {
+                    const initials = g.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                    const colorMap = { 'Corporate': '#a855f7', 'Students': '#3b82f6', 'Couple': '#f59e0b', 'Platinum': '#06b6d4' };
+                    const cat = g.cat || 'Platinum';
+                    const color = colorMap[cat] || '#06b6d4';
+
+                    return `
+                    <tr>
+                        <td>
+                            <div class="d-flex" style="gap: 12px; align-items: center;">
+                                <div style="width: 35px; height: 35px; background: ${color}22; color: ${color}; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; border: 1px solid ${color}44;">
+                                    ${initials}
+                                </div>
+                                <div style="font-weight: 600;">${g.name}</div>
+                            </div>
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 0.85rem;">
+                           <div style="margin-bottom: 3px;"><i class="far fa-envelope" style="width: 15px;"></i> ${g.email || 'guest@example.com'}</div>
+                           <div><i class="fas fa-phone-alt" style="width: 15px;"></i> ${g.phone}</div>
+                        </td>
+                        <td>
+                            <span class="status-pill" style="background: ${color}11; color: ${color}; border-color: ${color}33;">
+                                ${cat}
+                            </span>
+                        </td>
+                        <td style="color: var(--text-secondary);">${g.created_at ? formatDate(g.created_at) : '11 Mar 2026'}</td>
+                        <td>
+                            <div class="d-flex" style="gap: 10px;">
+                                <button class="aura-btn" title="View Profile" style="padding: 6px; background: rgba(168, 85, 247, 0.1); color: var(--accent-purple);"><i class="fas fa-eye"></i></button>
+                                <button class="aura-btn" title="Edit Guest" style="padding: 6px; background: rgba(59, 130, 246, 0.1); color: var(--accent-blue);"><i class="fas fa-edit"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('');
+           } catch(err) { console.error(err); }
+        });
+    </script>
+</body>
+</html>

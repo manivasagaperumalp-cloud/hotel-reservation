@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Redirecting...</title>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('hotelAdminUser'));
+            if (!user) {
+                window.location.href = 'index.html';
+            } else if (user.role === 'admin') {
+                window.location.href = 'admin-dashboard.html';
+            } else {
+                window.location.href = 'user-dashboard.html';
+            }
+        });
+    </script>
+</head>
+<body>
+    <div style="background: #0f172a; color: #3b82f6; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: sans-serif;">
+        <div style="text-align: center;">
+            <div style="margin-bottom: 20px; font-size: 2rem;">Mani Group</div>
+            <p>Syncing your profile...</p>
+        </div>
+    </div>
+</body>
+</html>

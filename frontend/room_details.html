@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Room Detail</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .room-gallery {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 200px 200px;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .gallery-main {
+            grid-row: span 2;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+        .gallery-sub {
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+        .gallery-img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .room-info-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+        }
+        .amenity-tag {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--accent-purple);
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="aura-wrapper">
+        <div class="aura-container">
+            <main class="content-area" style="padding-top: 40px;">
+                <div class="d-flex" style="justify-content: space-between; margin-bottom: 30px;">
+                    <div>
+                        <h1 id="r-title">UNIT 301 - Delux Suite</h1>
+                        <p style="color: var(--text-secondary);"><i class="fas fa-map-marker-alt"></i> Mani Group - Floor 3, East Wing</p>
+                    </div>
+                    <a href="rooms.html" class="aura-btn"><i class="fas fa-arrow-left"></i> Back to Rooms</a>
+                </div>
+
+                <div class="room-gallery">
+                    <div class="gallery-main">
+                        <img src="room_1.png" class="gallery-img" id="main-room-img">
+                    </div>
+                    <div class="gallery-sub">
+                        <img src="room_2.png" class="gallery-img">
+                    </div>
+                    <div class="gallery-sub">
+                        <img src="room_3.png" class="gallery-img">
+                    </div>
+                </div>
+
+                <div class="room-info-grid">
+                    <div class="aura-card" style="padding: 30px;">
+                        <h3>Unit Description</h3>
+                        <p style="color: var(--text-secondary); margin: 20px 0; line-height: 1.6;">
+                            Our budget-friendly premium units are designed for maximum comfort without the luxury price tag. 
+                            Featuring Mani's signature ergonomic design, these rooms offer a serene environment for students, 
+                            couples, and solo travelers alike.
+                        </p>
+                        
+                        <h4 style="margin-bottom: 15px;">Key Amenities</h4>
+                        <div class="amenities-list">
+                            <span class="amenity-tag"><i class="fas fa-wifi"></i> Free High Speed Wi-Fi</span>
+                            <span class="amenity-tag"><i class="fas fa-tv"></i> 42" Smart TV</span>
+                            <span class="amenity-tag"><i class="fas fa-snowflake"></i> Climate Control</span>
+                            <span class="amenity-tag"><i class="fas fa-coffee"></i> Mini Refreshment Bar</span>
+                        </div>
+                    </div>
+
+                    <div class="aura-card aura-glow-purple" style="padding: 30px; height: fit-content;">
+                        <div class="d-flex" style="justify-content: space-between; margin-bottom: 20px;">
+                            <span class="card-label">CURRENT RATE</span>
+                            <h2 id="r-price" style="color: var(--accent-gold);">₹3,500</h2>
+                        </div>
+                        
+                        <div class="status-pill status-active" style="width: 100%; text-align: center; margin-bottom: 25px;">AVAILABLE</div>
+                        
+                        <button class="aura-btn aura-btn-primary" style="width: 100%; justify-content: center;" id="book-btn">
+                            BOOK THIS UNIT
+                        </button>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const num = params.get('num') || '301';
+            const type = params.get('type') || 'Delux';
+            const price = params.get('price') || '₹3,500';
+            const mood = params.get('mood');
+
+            document.getElementById('r-title').innerText = `UNIT ${num} - ${type} Suite`;
+            document.getElementById('r-price').innerText = price;
+            
+            if (mood) {
+                const moodLower = mood.toLowerCase();
+                const validMoods = ['relaxing', 'romantic', 'adventure', 'celebratory'];
+                if (validMoods.includes(moodLower)) {
+                    document.getElementById('main-room-img').src = `img/moods/${moodLower}.png`;
+                }
+            }
+
+            document.getElementById('book-btn').onclick = () => {
+                let url = `payment.html?room=${num}&type=${type}&price=${encodeURIComponent(price)}`;
+                if (mood) url += `&mood=${encodeURIComponent(mood)}`;
+                window.location.href = url;
+            };
+        });
+    </script>
+</body>
+</html>

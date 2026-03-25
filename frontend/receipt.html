@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Reservation Receipt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .receipt-container {
+            max-width: 600px;
+            margin: 50px auto;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+            backdrop-filter: var(--glass-blur);
+        }
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed var(--glass-border);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+        .receipt-logo {
+            width: 70px;
+            height: 70px;
+            background: var(--sidebar-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+            color: white;
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+        }
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        .receipt-label { color: var(--text-secondary); }
+        .receipt-value { font-weight: 600; color: var(--text-primary); }
+        .receipt-total {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px dashed var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .total-label { font-size: 1.2rem; font-weight: 700; color: var(--accent-gold); }
+        .total-value { font-size: 2rem; font-weight: 700; color: var(--text-primary); }
+        .print-btn {
+            width: 100%;
+            margin-top: 40px;
+            justify-content: center;
+        }
+        @media print {
+            .sidebar, .aura-btn:not(.print-btn), .nav-menu { display: none !important; }
+            .aura-wrapper { padding: 0; }
+            .aura-container { border: none; box-shadow: none; background: white; color: black; }
+            .receipt-container { border: 1px solid #ccc; box-shadow: none; background: white; color: black; }
+            .receipt-value, .total-value { color: black !important; }
+            .receipt-label, .total-label { color: #555 !important; }
+            .receipt-logo { background: #333 !important; }
+            .print-btn { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="aura-wrapper">
+        <div class="receipt-container">
+            <div class="receipt-header">
+                <div class="receipt-logo">M</div>
+                <h2 style="font-weight: 700; margin-bottom: 5px;">Reservation Folio</h2>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Mani Group of Hotel • Transaction ID #${Math.floor(Math.random() * 900000 + 100000)}</p>
+            </div>
+
+            <div class="receipt-body">
+                <div class="receipt-row">
+                    <span class="receipt-label">GUEST NAME</span>
+                    <span class="receipt-value" id="r-name">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">GUEST CATEGORY</span>
+                    <span class="receipt-value" id="r-category">Standard</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">TOTAL OCCUPANTS</span>
+                    <span class="receipt-value" id="r-people">1 Person</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">ASSIGNED UNIT</span>
+                    <span class="receipt-value" id="r-room">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">PREFERENCE</span>
+                    <span class="receipt-value" id="r-pref">Non-AC</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">CHECK-IN</span>
+                    <span class="receipt-value" id="r-in">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">DURATION</span>
+                    <span class="receipt-value" id="r-days">1 Day</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">CHECK-OUT</span>
+                    <span class="receipt-value" id="r-out">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">STATUS</span>
+                    <span class="receipt-value"><span class="status-pill">CONFIRMED</span></span>
+                </div>
+
+                <div class="receipt-total">
+                    <span class="total-label">TOTAL PAID</span>
+                    <span class="total-value" id="r-total">₹0</span>
+                </div>
+            </div>
+
+            <button class="aura-btn aura-btn-primary print-btn" onclick="window.print()">
+                <i class="fas fa-print"></i> PRINT DIGITAL RECEIPT
+            </button>
+            
+            <a href="dashboard.html" class="aura-btn" style="width: 100%; margin-top: 15px; background: rgba(255,255,255,0.05); color: white; border: 1px solid var(--glass-border); justify-content: center; text-decoration: none;">
+                BACK TO DASHBOARD
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            document.getElementById('r-name').innerText = params.get('name') || 'Guest';
+            document.getElementById('r-room').innerText = params.get('room') || 'Premium Room';
+            document.getElementById('r-in').innerText = params.get('in') || '---';
+            document.getElementById('r-out').innerText = params.get('out') || '---';
+            document.getElementById('r-total').innerText = params.get('amount') || '₹0';
+            
+            document.getElementById('r-category').innerText = params.get('category') || 'Standard';
+            document.getElementById('r-people').innerText = (params.get('people') || '1') + ' Person(s)';
+            document.getElementById('r-pref').innerText = params.get('pref') || 'Non-AC';
+            document.getElementById('r-days').innerText = (params.get('days') || '1') + ' Day(s)';
+        });
+    </script>
+</body>
+</html>

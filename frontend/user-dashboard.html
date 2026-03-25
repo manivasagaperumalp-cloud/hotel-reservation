@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - User Dashboard</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="aura-wrapper">
+        <div class="aura-container">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand-section">
+                    <div class="brand-logo">M</div>
+                    <div>
+                        <div class="brand-name">Mani</div>
+                        <div class="brand-sub">Guest Portal</div>
+                    </div>
+                </div>
+
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="user-dashboard.html" class="nav-link active">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="rooms.html" class="nav-link">
+                            <i class="fas fa-bed"></i> Book a Room
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="fas fa-history"></i> My Stays
+                        </a>
+                    </li>
+
+                    <li class="nav-item logout">
+                        <a href="#" id="logoutBtn" class="nav-link">
+                            <i class="fas fa-power-off"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <header class="content-header">
+                    <h2 class="page-title">Welcome Back</h2>
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <div class="user-name-row">
+                                <div class="user-name" id="userName">User</div>
+                                <span class="role-badge role-user">Guest</span>
+                            </div>
+                            <div class="user-role">Member Since 2026</div>
+                        </div>
+                        <div class="avatar" style="border-color: var(--accent-blue);">U</div>
+                    </div>
+                </header>
+
+                <!-- Featured Section -->
+                <section class="stats-grid">
+                    <div class="aura-card aura-glow-blue" style="grid-column: span 3; text-align: center; padding: 60px;">
+                        <h3 style="font-size: 2rem; margin-bottom: 20px;">Ready for your next stay?</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 30px;">Explore our premium rooms and book your experience with Mani Group.</p>
+                        <button class="aura-btn aura-btn-primary" onclick="window.location.href='rooms.html'">
+                            <i class="fas fa-search"></i> Browse Available Rooms
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Information Grid -->
+                <div class="stats-grid" style="margin-top: 20px;">
+                     <div class="aura-card aura-glow-purple">
+                        <div class="card-icon-box"><i class="fas fa-gift"></i></div>
+                        <span class="card-label">Rewards</span>
+                        <span class="card-value">250 Pts</span>
+                        <div class="card-trend trend-up">Gold Member</div>
+                    </div>
+                    <div class="aura-card aura-glow-gold">
+                        <div class="card-icon-box"><i class="fas fa-headset"></i></div>
+                        <span class="card-label">Support</span>
+                        <span class="card-value">24/7</span>
+                        <div class="card-trend trend-up">Concierge Active</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = JSON.parse(localStorage.getItem('hotelAdminUser'));
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            document.getElementById('userName').innerText = user.username;
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Secure Payment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .payment-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .method-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .method-card:hover, .method-card.selected {
+            background: rgba(168, 85, 247, 0.1);
+            border-color: var(--accent-purple);
+            transform: translateY(-5px);
+        }
+        .method-card i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .order-summary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 20px;
+            height: fit-content;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            color: var(--text-secondary);
+        }
+        .summary-total {
+            border-top: 1px solid var(--glass-border);
+            padding-top: 15px;
+            margin-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="aura-wrapper">
+        <div class="payment-container">
+            <div class="payment-main">
+                <header class="d-flex" style="align-items: center; margin-bottom: 20px;">
+                    <a href="rooms.html" class="aura-btn" style="background: rgba(255,255,255,0.05); color: white; margin-right: 20px;">
+                        <i class="fas fa-arrow-left"></i> BACK
+                    </a>
+                    <h2 style="margin: 0;">Guest Details & Preferences</h2>
+                </header>
+                <div class="aura-card" style="padding: 40px;">
+                    
+                    <div class="form-group">
+                        <label class="form-label">GUEST FULL NAME</label>
+                        <input type="text" class="aura-input" id="p-name" placeholder="Enter guest name" required>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">CHECK-IN DATE</label>
+                            <input type="date" class="aura-input" id="p-checkin" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">TOTAL DAYS</label>
+                            <input type="number" class="aura-input" id="p-days" value="1" min="1" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">NUMBER OF GUESTS</label>
+                            <input type="number" class="aura-input" id="p-people" value="1" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GUEST CATEGORY</label>
+                            <select class="aura-input" id="p-category">
+                                <option value="Solo">Solo Explorer</option>
+                                <option value="Couple">Couple</option>
+                                <option value="Students">Student Group</option>
+                                <option value="Corporate">Corporate</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ROOM PREFERENCE</label>
+                        <select class="aura-input" id="p-preference">
+                            <option value="Non-AC">Non-AC Room (Budget)</option>
+                            <option value="AC">AC Room (+ ₹500/night)</option>
+                        </select>
+                    </div>
+
+                    <div id="addon-section" style="display: none;">
+                        <h4 style="margin: 30px 0 15px; color: var(--accent-gold);"><i class="fas fa-magic"></i> Mood-Enhancing Add-Ons</h4>
+                        <div id="addon-list" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 30px 0 15px;">Secure Payment Method</h4>
+                    <div class="payment-methods">
+                        <div class="method-card selected" onclick="selectMethod(this)">
+                            <i class="fas fa-credit-card"></i>
+                            <span>Card</span>
+                        </div>
+                        <div class="method-card" onclick="selectMethod(this)">
+                            <i class="fas fa-mobile-alt"></i>
+                            <span>UPI</span>
+                        </div>
+                        <div class="method-card" onclick="selectMethod(this)">
+                            <i class="fas fa-university"></i>
+                            <span>Net Banking</span>
+                        </div>
+                        <div class="method-card" onclick="selectMethod(this)">
+                            <i class="fas fa-wallet"></i>
+                            <span>Wallet</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 40px;">
+                        <button class="aura-btn aura-btn-primary" style="width: 100%; justify-content: center;" onclick="confirmBooking()">
+                            CONFIRM & PAY NOW
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="order-summary">
+                <h3 style="margin-bottom: 25px;">Stay Summary</h3>
+                <div class="summary-item">
+                    <span>Selected Unit</span>
+                    <span id="p-room" style="color: var(--text-primary); font-weight: 600;">---</span>
+                </div>
+                <div class="summary-item">
+                    <span>Designation</span>
+                    <span id="p-type" style="color: var(--text-primary); font-weight: 600;">---</span>
+                </div>
+                <div class="summary-item">
+                    <span>In</span>
+                    <span id="p-in" style="color: var(--text-primary); font-weight: 600;">---</span>
+                </div>
+                <div class="summary-item">
+                    <span>Out</span>
+                    <span id="p-out" style="color: var(--text-primary); font-weight: 600;">---</span>
+                </div>
+                <div id="addon-summary-container"></div>
+                <div class="summary-total">
+                    <span>Amount Due</span>
+                    <span id="p-total">₹0</span>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 20px; text-align: center;">
+                    <i class="fas fa-shield-alt"></i> Secure 256-bit SSL Mani Encryption
+                </p>
+            </aside>
+        </div>
+    </div>
+
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qrModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 3000; background: rgba(0,0,0,0.9); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center;">
+        <div class="aura-card" style="width: 450px; padding: 40px; text-align: center;">
+            <h3 style="margin-bottom: 20px;">Scan to Confirm Payment</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 30px; font-size: 0.9rem;">Please scan the Mani Secure QR via your UPI app</p>
+            
+            <div style="position: relative; width: 250px; height: 250px; margin: 0 auto 30px; border-radius: 20px; overflow: hidden; border: 2px solid var(--accent-purple); box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);">
+                <img src="payment_qr_code.png" style="width: 100%; height: 100%; object-fit: cover;">
+                <div id="scanner-line" style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--accent-cyan); box-shadow: 0 0 15px var(--accent-cyan); animation: scan 2s linear infinite;"></div>
+            </div>
+
+            <div id="paymentStatus" style="font-weight: 600; color: var(--accent-cyan);">Waiting for scan...</div>
+            <div id="loadingDots" class="hidden" style="margin-top: 10px;">
+                <span style="display: inline-block; width: 8px; height: 8px; background: var(--accent-purple); border-radius: 50%; margin: 0 3px; animation: bounce 0.6s infinite alternate;"></span>
+                <span style="display: inline-block; width: 8px; height: 8px; background: var(--accent-purple); border-radius: 50%; margin: 0 3px; animation: bounce 0.6s infinite alternate 0.2s;"></span>
+                <span style="display: inline-block; width: 8px; height: 8px; background: var(--accent-purple); border-radius: 50%; margin: 0 3px; animation: bounce 0.6s infinite alternate 0.4s;"></span>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+        .addon-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .addon-card.selected {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: var(--accent-gold);
+        }
+    </style>    <script>
+        let basePrice = 0;
+        let selectedAddons = [];
+        let guestMood = '';
+
+        const addonServices = {
+            'Relaxing': [
+                { id: 'spa', name: 'Spa Discount', price: 1000, icon: 'fa-spa' },
+                { id: 'yoga', name: 'Yoga Session', price: 500, icon: 'fa-leaf' }
+            ],
+            'Celebratory': [
+                { id: 'deco', name: 'Event Decoration', price: 1500, icon: 'fa-gift' },
+                { id: 'dj', name: 'DJ Booking', price: 3000, icon: 'fa-music' }
+            ],
+            'Romantic': [
+                { id: 'flowers', name: 'Flower Arrangements', price: 800, icon: 'fa-heart' },
+                { id: 'dinner', name: 'Private Dinner', price: 2500, icon: 'fa-utensils' }
+            ],
+            'Adventure': [
+                { id: 'trek', name: 'Trekking Guide', price: 1200, icon: 'fa-hiking' },
+                { id: 'cab', name: 'Cab Services', price: 1000, icon: 'fa-car' }
+            ]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            document.getElementById('p-room').innerText = 'Unit ' + (params.get('room') || '---');
+            document.getElementById('p-type').innerText = (params.get('type') || 'Premium') + ' Suite';
+            
+            basePrice = parseInt((params.get('price') || '₹0').replace(/[₹,]/g, ''));
+            guestMood = params.get('mood');
+            
+            if (guestMood && addonServices[guestMood]) {
+                document.getElementById('addon-section').style.display = 'block';
+                const list = document.getElementById('addon-list');
+                list.innerHTML = addonServices[guestMood].map(addon => `
+                    <div class="addon-card" id="addon-${addon.id}" onclick="toggleAddon('${addon.id}', ${addon.price}, '${addon.name}')">
+                        <div>
+                            <i class="fas ${addon.icon}" style="color: var(--accent-gold); margin-right: 8px;"></i>
+                            <span>${addon.name}</span>
+                        </div>
+                        <span style="font-weight: bold;">+₹${addon.price}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('p-checkin').value = today;
+
+            // Add listeners for dynamic pricing
+            ['p-days', 'p-preference'].forEach(id => {
+                document.getElementById(id).addEventListener('change', updatePricing);
+                document.getElementById(id).addEventListener('input', updatePricing);
+            });
+
+            updatePricing();
+        });
+
+        function toggleAddon(id, price, name) {
+            const card = document.getElementById(`addon-${id}`);
+            const idx = selectedAddons.findIndex(a => a.id === id);
+            
+            if (idx > -1) {
+                selectedAddons.splice(idx, 1);
+                card.classList.remove('selected');
+            } else {
+                selectedAddons.push({ id, price, name });
+                card.classList.add('selected');
+            }
+            updatePricing();
+        }
+
+        function updatePricing() {
+            const days = parseInt(document.getElementById('p-days').value) || 1;
+            const pref = document.getElementById('p-preference').value;
+            const acSurge = pref === 'AC' ? 500 : 0;
+            
+            let addonsTotal = selectedAddons.reduce((sum, item) => sum + item.price, 0);
+            const total = (basePrice + acSurge) * days + addonsTotal;
+            document.getElementById('p-total').innerText = '₹' + total.toLocaleString('en-IN');
+            
+            // Addon text update
+            const addonSummary = document.getElementById('addon-summary-container');
+            addonSummary.innerHTML = selectedAddons.map(item => `
+                <div class="summary-item" style="color: var(--accent-gold); font-size: 0.9rem;">
+                    <span>+ ${item.name}</span>
+                    <span>₹${item.price}</span>
+                </div>
+            `).join('');
+            
+            // Update summary items
+            document.getElementById('p-in').innerText = document.getElementById('p-checkin').value;
+            const checkoutDate = new Date(document.getElementById('p-checkin').value);
+            checkoutDate.setDate(checkoutDate.getDate() + days);
+            document.getElementById('p-out').innerText = checkoutDate.toLocaleDateString();
+        }
+
+        function selectMethod(el) {
+            document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function confirmBooking() {
+            const name = document.getElementById('p-name').value;
+            if(!name) { alert('Please enter guest name'); return; }
+
+            // Show QR Modal
+            document.getElementById('qrModal').classList.remove('hidden');
+            
+            // Simulate verification
+            setTimeout(() => {
+                document.getElementById('paymentStatus').innerText = 'Verifying Mani Transaction...';
+                document.getElementById('loadingDots').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('paymentStatus').style.color = 'var(--status-active)';
+                    document.getElementById('paymentStatus').innerText = 'Payment Successful! Redirecting...';
+                    
+                    setTimeout(() => {
+                        const receiptParams = new URLSearchParams({
+                            name: name,
+                            room: document.getElementById('p-room').innerText + ' - ' + document.getElementById('p-type').innerText,
+                            in: document.getElementById('p-in').innerText,
+                            out: document.getElementById('p-out').innerText,
+                            amount: document.getElementById('p-total').innerText,
+                            people: document.getElementById('p-people').value,
+                            category: document.getElementById('p-category').value,
+                            pref: document.getElementById('p-preference').value,
+                            days: document.getElementById('p-days').value
+                        });
+
+                        window.location.href = `receipt.html?${receiptParams.toString()}`;
+                    }, 1500);
+                }, 2000);
+            }, 2000);
+        }
+    </script>ipt>
+</body>
+</html>

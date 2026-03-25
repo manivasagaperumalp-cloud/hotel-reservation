@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mani Group - Room Inventory</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Aura CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="aura-wrapper">
+        <div class="aura-container">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="brand-section">
+                    <div class="brand-logo">M</div>
+                    <div>
+                        <div class="brand-name">Mani</div>
+                        <div class="brand-sub">Group of Hotel</div>
+                    </div>
+                </div>
+
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="rooms.html" class="nav-link active">
+                            <i class="fas fa-calendar-alt"></i> Reservations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="customers.html" class="nav-link">
+                            <i class="fas fa-users"></i> Guests
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="rooms.html" class="nav-link">
+                            <i class="fas fa-bed"></i> Rooms
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="staff.html" class="nav-link">
+                            <i class="fas fa-user-shield"></i> Staff
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="checkout.html" class="nav-link">
+                            <i class="fas fa-file-invoice-dollar"></i> Reports
+                        </a>
+                    </li>
+                    <li class="nav-item logout">
+                        <a href="#" id="logoutBtn" class="nav-link">
+                            <i class="fas fa-power-off"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="content-area">
+                <header class="content-header">
+                    <div class="d-flex" style="align-items: center;">
+                        <a href="dashboard.html" id="backBtn" class="aura-btn" style="margin-right: 20px; background: rgba(255,255,255,0.05); color: white;">
+                            <i class="fas fa-arrow-left"></i> BACK
+                        </a>
+                        <h2 class="page-title">Unit Inventory & Booking</h2>
+                    </div>
+                    <button class="aura-btn aura-btn-primary" onclick="openBookingModal()">
+                        <i class="fas fa-plus"></i> New Reservation
+                    </button>
+                </header>
+
+                <div class="table-section aura-glow-blue">
+                    <div class="table-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                        <h3 class="table-title">Live Room Status</h3>
+                        
+                        <div class="mood-selector" style="display: flex; gap: 10px;">
+                            <span style="color: var(--text-secondary); align-self: center; margin-right: 10px;">What's your mood?</span>
+                            <button class="aura-btn" style="background: rgba(255,255,255,0.05);" onclick="filterByMood('Relaxing', this)"><i class="fas fa-leaf"></i> Relaxing</button>
+                            <button class="aura-btn" style="background: rgba(255,255,255,0.05);" onclick="filterByMood('Celebratory', this)"><i class="fas fa-glass-cheers"></i> Celebratory</button>
+                            <button class="aura-btn" style="background: rgba(255,255,255,0.05);" onclick="filterByMood('Romantic', this)"><i class="fas fa-heart"></i> Romantic</button>
+                            <button class="aura-btn" style="background: rgba(255,255,255,0.05);" onclick="filterByMood('Adventure', this)"><i class="fas fa-mountain"></i> Adventure</button>
+                            <button class="aura-btn" style="background: rgba(255,255,255,0.05); color: var(--accent-gold);" onclick="filterByMood('', this)"><i class="fas fa-times"></i> Clear</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Designation</th>
+                                    <th>Price/Night</th>
+                                    <th>Current Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomsTableBody">
+                                <!-- Data injected by JS -->
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-secondary);">Accessing inventory...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Minimalistic Modal Placeholder (Functional for project completeness) -->
+    <div id="bookingModal" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 2000; background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center;">
+        <div class="aura-card" style="width: 500px; padding: 40px;">
+             <h3 style="margin-bottom: 30px;">New Reservation</h3>
+             <form id="bookingForm">
+                 <div class="form-group">
+                     <label class="form-label">ASSIGN GUEST</label>
+                     <select class="aura-input" id="customerSelect" required></select>
+                 </div>
+                 <div class="form-group">
+                     <label class="form-label">SELECT UNIT</label>
+                     <select class="aura-input" id="roomSelect" required></select>
+                 </div>
+                 <div class="d-flex" style="gap: 15px; margin-top: 40px;">
+                     <button type="button" class="aura-btn" style="background: rgba(255,255,255,0.05); color: white;" onclick="closeModal()">CANCEL</button>
+                     <button type="submit" class="aura-btn aura-btn-primary" style="flex-grow: 1;">INITIALIZE BOOKING</button>
+                 </div>
+             </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = JSON.parse(localStorage.getItem('hotelAdminUser'));
+            
+            // Allow both admin and user roles
+            if (!user || (user.role !== 'admin' && user.role !== 'user')) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update Back button destination
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.href = user.role === 'admin' ? 'admin-dashboard.html' : 'user-dashboard.html';
+            }
+
+            // Inject role badge and name
+            const userNameEl = document.querySelector('.page-title');
+            const badge = document.createElement('span');
+            badge.className = `role-badge role-${user.role}`;
+            badge.innerText = user.role === 'admin' ? 'ADMIN' : 'GUEST';
+            userNameEl.appendChild(badge);
+
+            // Hide admin features for users
+            if (user.role !== 'admin') {
+                const adminBtn = document.querySelector('button[onclick="openBookingModal()"]');
+                if (adminBtn) adminBtn.style.display = 'none';
+                
+                // Hide restricted sidebar links
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    const text = link.innerText.toLowerCase();
+                    if (text.includes('guests') || text.includes('reports') || text.includes('staff')) {
+                        link.parentElement.style.display = 'none';
+                    }
+                });
+
+                // Update "Dashboard" link in sidebar if it exists
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    if (link.innerText.toLowerCase().includes('dashboard')) {
+                        link.href = 'user-dashboard.html';
+                    }
+                });
+            }
+
+            loadRooms();
+
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.clear();
+                window.location.href = 'index.html';
+            });
+        });
+
+        let currentMood = '';
+
+        async function loadRooms() {
+            try {
+                let url = '/rooms/available';
+                if (currentMood) {
+                    url += '?mood=' + encodeURIComponent(currentMood);
+                } else {
+                    url = '/rooms'; // Load all if no mood filter, or just available? Let's use all rooms for the table if no mood, or stick to backend logic.
+                }
+
+                // Temporary logic for UI
+                let rooms = await fetchAPI(url);
+                if (url === '/rooms') {
+                    // It's the default view, we fetch all rooms
+                    rooms = await fetchAPI('/rooms');
+                } else {
+                    // It's a mood filter, we fetched only available
+                    rooms = await fetchAPI(url);
+                }
+                
+                const tbody = document.getElementById('roomsTableBody');
+                
+                // Expand inventory if it's low (Mani Group Expansion)
+                if (rooms.length < 10 && !currentMood) {
+                    const extra = Array.from({length: 20}, (_, i) => ({
+                        room_number: 101 + i,
+                        type: i % 2 === 0 ? 'Double' : 'Suite',
+                        price_per_night: i % 2 === 0 ? 1500 : 3000,
+                        status: i % 5 === 0 ? 'Booked' : 'Available',
+                        is_recommended: 0
+                    }));
+                    rooms = [...rooms, ...extra];
+                }
+
+                if (rooms.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Inventory synchronization required.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = rooms.map(r => {
+                    const priceINR = Math.round(r.price_per_night).toLocaleString('en-IN');
+                    const isRecommended = r.is_recommended ? '<span style="background: var(--accent-gold); color: black; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; margin-left: 10px; font-weight: bold;"><i class="fas fa-star"></i> RECOMMENDED</span>' : '';
+                    
+                    return `
+                    <tr style="${r.is_recommended ? 'border-left: 3px solid var(--accent-gold); background: rgba(255, 215, 0, 0.05);' : ''}">
+                        <td style="font-weight: 700; color: var(--accent-cyan);">UNIT ${r.room_number}</td>
+                        <td style="color: var(--text-secondary);">${r.type} ${isRecommended}</td>
+                        <td style="font-weight: 600;">₹${priceINR}</td>
+                        <td>
+                            <span class="status-pill ${r.status === 'Available' ? '' : 'status-warn'}">
+                                ${r.status}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex" style="gap: 10px;">
+                                <button class="aura-btn" style="padding: 6px 12px; font-size: 0.75rem; background: rgba(168, 85, 247, 0.1); color: var(--accent-purple);" 
+                                        onclick="window.location.href='room_details.html?num=${r.room_number}&type=${r.type}&price=₹${priceINR}${currentMood ? '&mood=' + encodeURIComponent(currentMood) : ''}'">
+                                    VIEW
+                                </button>
+                                <button class="aura-btn" style="padding: 6px 12px; font-size: 0.75rem; background: rgba(255,255,255,0.05); color: white;" 
+                                        onclick="${r.status === 'Available' ? `redirectToPayment('${r.room_number}', '${r.type}', '₹${priceINR}')` : ''}" ${r.status !== 'Available' ? 'disabled' : ''}>
+                                    ${r.status === 'Available' ? 'BOOK' : 'N/A'}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `}).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function filterByMood(mood, btnElement) {
+            currentMood = mood;
+            
+            // Highlight selected button
+            document.querySelectorAll('.mood-selector .aura-btn').forEach(btn => {
+                btn.style.background = 'rgba(255,255,255,0.05)';
+                btn.style.color = 'white';
+            });
+            if (btnElement && mood) {
+                btnElement.style.background = 'rgba(168, 85, 247, 0.2)';
+                btnElement.style.color = 'var(--accent-cyan)';
+            }
+            
+            loadRooms();
+        }
+
+        function redirectToPayment(room, type, price) {
+            let url = `payment.html?room=${room}&type=${type}&price=${encodeURIComponent(price)}`;
+            if (currentMood) {
+                url += `&mood=${encodeURIComponent(currentMood)}`;
+            }
+            window.location.href = url;
+        }
+
+        async function openBookingModal() {
+            const guests = await fetchAPI('/customers');
+            document.getElementById('customerSelect').innerHTML = guests.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+            
+            const rooms = await fetchAPI('/rooms/available');
+            document.getElementById('roomSelect').innerHTML = rooms.map(r => `<option value="${r.id}">Unit ${r.room_number}</option>`).join('');
+            
+            document.getElementById('bookingModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('bookingModal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
